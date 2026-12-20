@@ -388,7 +388,7 @@ def copy_outline(
             last_added = None
             continue
         try:
-            last_added = writer.add_outline_item(title or "Marcador", page_offset + page_index, parent=parent)
+            last_added = writer.add_outline_item(title=title or "Marcador", page_number=page_offset + page_index, parent=parent)
             copied += 1
         except Exception:
             last_added = None
@@ -445,14 +445,14 @@ def merge(
             chapter_name, chapter_item = None, None
         elif chapter != chapter_name:
             chapter_name = chapter
-            chapter_item = writer.add_outline_item(chapter, start_page)
+            chapter_item = writer.add_outline_item(title=chapter, page_number=start_page)
             logger(f"  Capítulo: {chapter}")
         norm, selection = split_selection(marker)
         if selection is None:
-            parent = writer.add_outline_item(marker, start_page, parent=chapter_item)
+            parent = writer.add_outline_item(title=marker, page_number=start_page, parent=chapter_item)
         else:
-            parent = writer.add_outline_item(f"{SIMBOLO_SELECCION} {norm}", start_page, parent=chapter_item)
-            writer.add_outline_item(f"Selección: {selection}", start_page, parent=parent, italic=True)
+            parent = writer.add_outline_item(title=f"{SIMBOLO_SELECCION} {norm}", page_number=start_page, parent=chapter_item)
+            writer.add_outline_item(title=f"Selección: {selection}", page_number=start_page, parent=parent, italic=True)
             with_selection = True
         try:
             copied = copy_outline(reader, writer, reader.outline or [], parent, start_page, page_count)
@@ -460,7 +460,7 @@ def merge(
         except Exception:
             logger(f"  Marcador principal: {marker}; marcadores internos omitidos por incompatibilidad")
     if with_selection:
-        writer.add_outline_item(NOTA_SELECCION, 0, italic=True)
+        writer.add_outline_item(title=NOTA_SELECCION, page_number=0, italic=True)
     writer.add_metadata({"/Title": title, "/Creator": "GeneradorCompendiosLeyChile"})
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("wb") as handle:
